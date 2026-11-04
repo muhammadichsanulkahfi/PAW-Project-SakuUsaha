@@ -37,3 +37,22 @@ Buka `http://localhost:3000`.
 
 ## Catatan
 Endpoint `/api/produk` disediakan sebagai endpoint contoh sesuai instruksi Week 7. Fokus produk SakuUsaha tetap pencatatan keuangan UMKM sesuai PRD.
+
+## PPAW Week 7
+
+Project SakuUsaha merupakan aplikasi pencatatan keuangan UMKM.
+
+Fitur:
+- Dashboard keuangan
+- Pencatatan pemasukan
+- Pencatatan pengeluaran
+- Riwayat transaksi
+- REST API Status
+- REST API Produk
+- Middleware Logger
+
+Teknologi:
+- Node.js
+- Express.js
+- EJS
+- Bootstrap
