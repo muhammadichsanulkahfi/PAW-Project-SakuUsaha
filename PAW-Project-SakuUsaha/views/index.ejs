@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> | Catatan Keuangan UMKM</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body{background:#f4f7f5;color:#26352d}.navbar{background:#176b4d}
+    .brand-mark{width:38px;height:38px;border-radius:12px;background:#ffffff25;display:grid;place-items:center;font-weight:800}
+    .hero{background:linear-gradient(120deg,#176b4d,#29966d);color:#fff;border-radius:20px}
+    .summary-card,.panel{border:0;border-radius:16px;box-shadow:0 5px 20px #1d4c3510}
+    .summary-label{color:#748078;font-size:.9rem}.summary-value{font-size:1.45rem;font-weight:750}
+    .table thead th{color:#758078;font-size:.82rem;font-weight:600;background:#f8faf9}
+    .badge-income{background:#e2f5eb;color:#147345}.badge-expense{background:#fff0e8;color:#b45322}
+    .btn-green{background:#176b4d;color:white}.btn-green:hover{background:#10583e;color:white}
+    .form-control,.form-select{border-color:#e1e8e3;padding:.7rem}
+    .muted{color:#78847c}.empty{padding:36px 12px;text-align:center;color:#87928b}
+  </style>
+</head>
+<body>
+<nav class="navbar navbar-dark">
+  <div class="container py-1">
+    <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="/">
+      <span class="brand-mark">S</span><span>SakuUsaha</span>
+    </a>
+    <span class="navbar-text text-white-50 small">Pencatatan Keuangan UMKM</span>
+  </div>
+</nav>
+
+<main class="container py-4">
+  <section class="hero p-4 p-md-5 mb-4">
+    <div class="row align-items-center">
+      <div class="col-lg-8">
+        <div class="small text-white-50 mb-2">PENGELOLAAN KEUANGAN USAHA</div>
+        <h1 class="h2 fw-bold mb-2">Catatan usaha jadi lebih rapi.</h1>
+        <p class="mb-0 text-white-50">Pantau pemasukan, pengeluaran, dan saldo usaha dalam satu tempat.</p>
+      </div>
+      <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+        <span class="badge rounded-pill text-bg-light text-success px-3 py-2">Dashboard UMKM</span>
+      </div>
+    </div>
+  </section>
+
+  <% if (message) { %><div class="alert alert-success alert-dismissible fade show"><%= message %><button class="btn-close" data-bs-dismiss="alert"></button></div><% } %>
+  <% if (error) { %><div class="alert alert-danger alert-dismissible fade show"><%= error %><button class="btn-close" data-bs-dismiss="alert"></button></div><% } %>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="card summary-card"><div class="card-body p-4"><div class="summary-label">Total Pemasukan</div><div class="summary-value text-success mt-2"><%= formatRupiah(summary.income) %></div></div></div></div>
+    <div class="col-md-4"><div class="card summary-card"><div class="card-body p-4"><div class="summary-label">Total Pengeluaran</div><div class="summary-value text-danger mt-2"><%= formatRupiah(summary.expense) %></div></div></div></div>
+    <div class="col-md-4"><div class="card summary-card"><div class="card-body p-4"><div class="summary-label">Saldo Saat Ini</div><div class="summary-value mt-2"><%= formatRupiah(summary.balance) %></div></div></div></div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-4">
+      <section class="card panel">
+        <div class="card-body p-4">
+          <h2 class="h5 fw-bold mb-1"><%= editing ? "Edit Transaksi" : "Tambah Transaksi" %></h2>
+          <p class="muted small mb-4">Isi informasi transaksi usaha kamu.</p>
+          <form method="POST" action="<%= editing ? '/transaksi/' + editing.id + '/update' : '/transaksi' %>">
+            <label class="form-label small fw-semibold">Jenis Transaksi</label>
+            <select class="form-select mb-3" name="type" required>
+              <option value="pemasukan" <%= editing && editing.type === "pemasukan" ? "selected" : "" %>>Pemasukan</option>
+              <option value="pengeluaran" <%= editing && editing.type === "pengeluaran" ? "selected" : "" %>>Pengeluaran</option>
+            </select>
+            <label class="form-label small fw-semibold">Nominal (Rp)</label>
+            <input class="form-control mb-3" type="number" name="amount" min="1" step="1" placeholder="Contoh: 50000" value="<%= editing ? editing.amount : '' %>" required>
+            <label class="form-label small fw-semibold">Tanggal</label>
+            <input class="form-control mb-3" type="date" name="date" value="<%= editing ? editing.date : new Date().toISOString().slice(0,10) %>" required>
+            <label class="form-label small fw-semibold">Kategori</label>
+            <input class="form-control mb-3" type="text" name="category" maxlength="60" placeholder="Contoh: Penjualan / Bahan baku" value="<%= editing ? editing.category : '' %>" required>
+            <label class="form-label small fw-semibold">Catatan (Opsional)</label>
+            <textarea class="form-control mb-4" name="note" rows="2" placeholder="Tambahkan keterangan"><%= editing ? editing.note : '' %></textarea>
+            <button class="btn btn-green w-100" type="submit"><%= editing ? "Simpan Perubahan" : "Simpan Transaksi" %></button>
+            <% if (editing) { %><a class="btn btn-light w-100 mt-2" href="/">Batal Edit</a><% } %>
+          </form>
+        </div>
+      </section>
+      <div class="small muted mt-3">Data transaksi disimpan pada file lokal <code>data/transactions.json</code>.</div>
+    </div>
+
+    <div class="col-lg-8">
+      <section class="card panel">
+        <div class="card-body p-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div><h2 class="h5 fw-bold mb-1">Riwayat Transaksi</h2><p class="muted small mb-0"><%= transactions.length %> transaksi tercatat</p></div>
+            <span class="badge rounded-pill text-bg-light">Terbaru</span>
+          </div>
+          <% if (transactions.length === 0) { %>
+            <div class="empty"><div class="fs-2 mb-2">▤</div><div class="fw-semibold">Belum ada transaksi</div><div class="small">Tambahkan pemasukan atau pengeluaran melalui formulir.</div></div>
+          <% } else { %>
+            <div class="table-responsive">
+              <table class="table align-middle">
+                <thead><tr><th>Tanggal</th><th>Transaksi</th><th>Kategori</th><th class="text-end">Nominal</th><th class="text-end">Aksi</th></tr></thead>
+                <tbody>
+                <% transactions.forEach(function(item) { %>
+                  <tr>
+                    <td class="small text-nowrap"><%= formatDate(item.date) %></td>
+                    <td><span class="badge rounded-pill <%= item.type === 'pemasukan' ? 'badge-income' : 'badge-expense' %>"><%= item.type %></span><% if(item.note) { %><div class="small muted mt-1"><%= item.note %></div><% } %></td>
+                    <td class="small"><%= item.category %></td>
+                    <td class="text-end text-nowrap fw-semibold <%= item.type === 'pemasukan' ? 'text-success' : 'text-danger' %>"><%= item.type === 'pemasukan' ? '+' : '-' %><%= formatRupiah(item.amount) %></td>
+                    <td class="text-end text-nowrap">
+                      <a class="btn btn-sm btn-outline-secondary" href="/transaksi/<%= item.id %>/edit">Edit</a>
+                      <form class="d-inline" method="POST" action="/transaksi/<%= item.id %>/delete" onsubmit="return confirm('Hapus transaksi ini?')">
+                        <button class="btn btn-sm btn-outline-danger" type="submit">Hapus</button>
+                      </form>
+                    </td>
+                  </tr>
+                <% }); %>
+                </tbody>
+              </table>
+            </div>
+          <% } %>
+        </div>
+      </section>
+
+      <section class="card panel mt-4">
+        <div class="card-body p-4">
+          <h2 class="h6 fw-bold mb-2">REST API Week 7</h2>
+          <p class="muted small">Endpoint backend yang dapat diuji melalui browser.</p>
+          <div class="d-flex flex-wrap gap-2">
+            <a href="/api/status" target="_blank" class="btn btn-sm btn-outline-success">GET /api/status</a>
+            <a href="/api/produk" target="_blank" class="btn btn-sm btn-outline-success">GET /api/produk</a>
+            <a href="/api/transaksi" target="_blank" class="btn btn-sm btn-outline-success">GET /api/transaksi</a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <footer class="text-center muted small py-4">
+    SakuUsaha · Project PPAW Week 7 · Kelas C
+  </footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

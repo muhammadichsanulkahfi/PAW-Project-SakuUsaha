@@ -1,0 +1,18 @@
+[
+  {
+    "id": "1793792099288",
+    "type": "pemasukan",
+    "amount": 5000000,
+    "date": "2026-11-04",
+    "category": "mobil",
+    "note": ""
+  },
+  {
+    "id": "1793792170485",
+    "type": "pemasukan",
+    "amount": 5000000,
+    "date": "2026-11-04",
+    "category": "penjualan",
+    "note": "Penjualan produk hari ini"
+  }
+]
