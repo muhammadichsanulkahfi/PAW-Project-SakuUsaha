@@ -1,39 +1,37 @@
 const transactionModel = require("../models/transactionModel");
 const { formatRupiah, formatDate } = require("../utils/format");
+const { validateTransaction } = require("../utils/validation");
+const { searchTransactions } = require("../models/searchModel");
 
-function renderHome(req, res) {
-  const transactions = transactionModel.getAllTransactions();
-  const summary = transactionModel.getSummary(transactions);
-  res.render("index", {
-    title: "SakuUsaha",
-    transactions,
-    summary,
-    formatRupiah,
-    formatDate,
-    message: req.query.message || "",
-    error: req.query.error || "",
-    editing: null
-  });
+async function renderHome(req, res, next) {
+  try {
+    const allTransactions = transactionModel.getAllTransactions();
+    // Ringkasan selalu dihitung dari semua data, bukan hasil pencarian.
+    const summary = transactionModel.getSummary(allTransactions);
+    const q = typeof req.query.q === "string" ? req.query.q.trim().slice(0, 100) : "";
+    const transactions = q ? await searchTransactions(allTransactions, q) : allTransactions;
+
+    res.render("index", {
+      title: "SakuUsaha",
+      transactions,
+      summary,
+      formatRupiah,
+      formatDate,
+      q,
+      message: req.query.message || "",
+      error: req.query.error || "",
+      editing: null
+    });
+  } catch (error) {
+    next(error);
+  }
 }
 
 function createTransaction(req, res) {
-  const { type, amount, date, category, note } = req.body;
-  const numericAmount = Number(amount);
+  const { data, error } = validateTransaction(req.body);
+  if (error) return res.redirect("/?error=" + encodeURIComponent(error));
 
-  if (!["pemasukan", "pengeluaran"].includes(type) ||
-      !Number.isFinite(numericAmount) || numericAmount <= 0 ||
-      !date || !category || !category.trim()) {
-    return res.redirect("/?error=" + encodeURIComponent("Data belum lengkap atau nominal tidak valid."));
-  }
-
-  transactionModel.addTransaction({
-    type,
-    amount: numericAmount,
-    date,
-    category: category.trim(),
-    note: (note || "").trim()
-  });
-
+  transactionModel.addTransaction(data);
   res.redirect("/?message=" + encodeURIComponent("Transaksi berhasil disimpan."));
 }
 
@@ -49,6 +47,7 @@ function showEditForm(req, res) {
     summary,
     formatRupiah,
     formatDate,
+    q: "",
     message: "",
     error: "",
     editing
@@ -56,18 +55,10 @@ function showEditForm(req, res) {
 }
 
 function editTransaction(req, res) {
-  const { type, amount, date, category, note } = req.body;
-  const numericAmount = Number(amount);
+  const { data, error } = validateTransaction(req.body);
+  if (error) return res.redirect("/?error=" + encodeURIComponent(error));
 
-  if (!["pemasukan", "pengeluaran"].includes(type) ||
-      !Number.isFinite(numericAmount) || numericAmount <= 0 ||
-      !date || !category || !category.trim()) {
-    return res.redirect("/?error=" + encodeURIComponent("Periksa kembali data transaksi."));
-  }
-
-  const updated = transactionModel.updateTransaction(req.params.id, {
-    type, amount: numericAmount, date, category: category.trim(), note: (note || "").trim()
-  });
+  const updated = transactionModel.updateTransaction(req.params.id, data);
 
   if (!updated) return res.redirect("/?error=" + encodeURIComponent("Transaksi tidak ditemukan."));
   res.redirect("/?message=" + encodeURIComponent("Transaksi berhasil diperbarui."));
