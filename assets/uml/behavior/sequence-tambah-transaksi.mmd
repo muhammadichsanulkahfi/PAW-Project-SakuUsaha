@@ -1,0 +1,23 @@
+sequenceDiagram
+  actor PU as Pemilik Usaha
+  participant V as View (index.ejs)
+  participant R as Route
+  participant C as pageController
+  participant VL as validation.js
+  participant M as transactionModel
+  participant F as transactions.json
+
+  PU->>V: Isi formulir lalu klik Simpan
+  V->>R: POST /transaksi
+  R->>C: createTransaction
+  C->>VL: validateTransaction(body)
+  alt Data tidak valid
+    VL-->>C: error
+    C-->>V: redirect dengan pesan error
+  else Data valid
+    VL-->>C: data bersih
+    C->>M: addTransaction(data)
+    M->>F: simpan
+    C-->>V: redirect dengan pesan berhasil
+  end
+  V-->>PU: Tampilkan ringkasan dan riwayat terbaru

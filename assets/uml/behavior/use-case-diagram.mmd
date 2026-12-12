@@ -1,0 +1,23 @@
+flowchart LR
+  PU(["Pemilik Usaha"])
+  API(["Pengguna API"])
+
+  subgraph SYS["Sistem SakuUsaha"]
+    UC1(["Lihat Ringkasan Keuangan"])
+    UC2(["Tambah Pemasukan"])
+    UC3(["Tambah Pengeluaran"])
+    UC4(["Lihat Riwayat Transaksi"])
+    UC5(["Cari Transaksi"])
+    UC6(["Edit Transaksi"])
+    UC7(["Hapus Transaksi"])
+    UC8(["Akses Status, Produk, dan Transaksi via API"])
+  end
+
+  PU --> UC1
+  PU --> UC2
+  PU --> UC3
+  PU --> UC4
+  PU --> UC5
+  PU --> UC6
+  PU --> UC7
+  API --> UC8
